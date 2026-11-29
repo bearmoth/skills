@@ -12,6 +12,8 @@ turn it into requirements.
 
 A stream that needs a decision not listed here **stops and asks**. It doesn't guess.
 
+**Survey of 2026-11-30:** [survey-2026-11-30.md](survey-2026-11-30.md) re-scopes this plan. Where it and this log disagree, the survey wins. Its IDs (G, S, T, M, O, K, D) are its own. Its D1 is not S0's PR decisions D1–D5.
+
 ## Principles (all streams)
 
 | ID | Decision | Status |
@@ -26,12 +28,12 @@ A stream that needs a decision not listed here **stops and asks**. It doesn't gu
 
 | ID | Decision | Status |
 |---|---|---|
-| R1 | Write requirements before a design doc. Requirements become the evals and the reference reviewers check against. | decided |
-| R2 | Format: an EARS sentence as the requirement, with OpenSpec-style GIVEN/WHEN/THEN scenarios under it (see ADR-0001). | decided |
-| R3 | Wrap OpenSpec's format; don't adopt or bend its tool (ADR-0001). | decided |
-| R4 | The four rules for combining the formats (ADR-0001, Consequences). | proposed |
-| R5 | Each requirement has a status (decided or proposed) and a source. | decided |
-| R6 | Status and source are written as `**Status**: … · **Source**: …` metadata lines. | proposed |
+| R1 | Write requirements before a design doc. Requirements become the evals and the reference reviewers check against. | open |
+| R2 | Format: an EARS sentence as the requirement, with OpenSpec-style GIVEN/WHEN/THEN scenarios under it (see ADR-0002). | decided |
+| R3 | ~~Wrap OpenSpec's format; don't adopt or bend its tool.~~ Replaced by survey O1: use OpenSpec's CLI and structure (ADR-0001, rewritten 2026-11-30), with EARS requirements and our own lint (ADR-0002). | decided |
+| R4 | The four rules for combining the formats (ADR-0002, Not decided here; the status-line rule moved to R5/R6). | proposed |
+| R5 | Each requirement has a status (decided or proposed) and a source. | open |
+| R6 | Status and source are written as `**Status**: … · **Source**: …` metadata lines. | open |
 | R7 | Creation process: draft from the conversation, mark decided or proposed, a fresh reviewer checks the draft without the author's reasoning, then the maintainer approves in rounds. Nothing becomes decided without the maintainer. | decided |
 | R8 | A deterministic lint checks four things: an EARS pattern with clauses in order; exactly one SHALL; a status line reading decided or proposed; at least one scenario. `openspec validate` is an optional extra. | decided |
 | R9 | The requirements method is a reusable skill in this repo, built as its own stream. | decided |

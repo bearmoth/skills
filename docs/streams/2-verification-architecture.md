@@ -13,7 +13,7 @@ them by skill name (P4).
 
 - Decision log, sections **Principles**, **Verification and architecture skills**
   and **Working method**, plus **Facts relied on**.
-- ADR-0001 for the requirements format. S1's lint doesn't exist yet, so S2a
+- ADR-0002 for the requirements format. S1's lint doesn't exist yet, so S2a
   applies the format by hand (see S2a).
 
 ---
@@ -23,7 +23,7 @@ them by skill name (P4).
 **Branch:** `stream-2a-verification-specs` · **Kind:** autonomous draft, then
 maintainer approval rounds · **Starts:** now · **Blocks:** S2b
 
-S2a doesn't wait for S1. The format is already fixed by ADR-0001, and the
+S2a doesn't wait for S1. The format is already fixed by ADR-0002, and the
 decision log already records which decisions were made, which is the job S1's
 skill would do. When S1b's lint lands, run it on these specs and fix whatever it
 flags. That follow-up doesn't block anything (W1).
@@ -36,7 +36,7 @@ flags. That follow-up doesn't block anything (W1).
   - `openspec/specs/system-map/spec.md`
   - `openspec/specs/architecture-design/spec.md`
 - **Check:** before the first round, confirm by hand that every requirement
-  follows the four rules in ADR-0001 and the R8 checks. Also run a fresh
+  follows the combining rules in ADR-0002 and the R8 checks. Also run a fresh
   reviewer.
 - **Scope:** only those three spec folders.
 - **Stop:** after the autonomous part, wait for the maintainer. Also stop if a
@@ -50,7 +50,7 @@ flags. That follow-up doesn't block anything (W1).
    scenarios. Every false-confidence failure needs a scenario that names the
    wrong outcome explicitly ("AND not 'verified: …'").
 2. **Autonomous.** Start a fresh reviewer agent with only the three spec files,
-   ADR-0001 and the decision log. Ask it to flag:
+   ADRs 0001 and 0002 and the decision log. Ask it to flag:
    - requirements that are really design decisions;
    - scenarios that only restate their requirement;
    - missing failure cases;

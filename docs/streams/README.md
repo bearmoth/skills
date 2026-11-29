@@ -1,7 +1,8 @@
 # Streams
 
 Parallel streams of work, each with its own handover. Read the
-[decision log](decision-log.md) and [ADR-0001](../adr/0001-wrap-openspec-format.md)
+[decision log](decision-log.md) and ADRs [0001](../adr/0001-use-openspec-cli.md) and
+[0002](../adr/0002-ears-requirements-with-lint.md)
 before starting any stream.
 
 ## Dependencies

@@ -10,7 +10,7 @@ before starting any stream.
 ```
                 ┌─► S0  repo foundation ──────────────┬──────────────┐
                 │                                     ▼              ▼
- handover PR ───┼─► S1a requirements-skill spec ──► S1b build    S2b verify ──► S2c system-map ──► S2d architecture-design
+ handover PR ───┼─► S1a requirements-skill spec ──► S1b build    S2b claim-check ──► S2c system-map ──► S2d architecture-design
                 │                                                    ▲
                 └─► S2a verification specs ──────────────────────────┘
 ```
@@ -21,7 +21,7 @@ before starting any stream.
 | [S1a](1-requirements-skill.md) | the handover PR is in place | autonomous draft, then **maintainer approval rounds** | `stream-1a-requirements-spec` |
 | [S1b](1-requirements-skill.md#s1b-build) | S0 and S1a are merged | autonomous `/goal` | `stream-1b-requirements-build` |
 | [S2a](2-verification-architecture.md) | the handover PR is in place | autonomous draft, then **maintainer approval rounds** | `stream-2a-verification-specs` |
-| [S2b](2-verification-architecture.md#s2b-verify) | S0 and S2a are merged | autonomous `/goal` | `stream-2b-verify` |
+| [S2b](2-verification-architecture.md#s2b-claim-check) | S0 and S2a are merged | autonomous `/goal` | `stream-2b-verify` |
 | [S2c](2-verification-architecture.md#s2c-system-map) | S2b is merged | autonomous `/goal` | `stream-2c-system-map` |
 | [S2d](2-verification-architecture.md#s2d-architecture-design) | S2c is merged | autonomous `/goal` | `stream-2d-architecture-design` |
 | S3 cleanup | S2d is merged | small PR, no `/goal` (W6) | `stream-3-cleanup` |
@@ -53,8 +53,8 @@ Every later stream is cut from `origin/main`.
   |---|---|
   | S0 | `README.md`, `install*`, `.claude-plugin/`, `plugins/`, `skills/roast-me/`, the skill layout |
   | S1a, S1b | `openspec/specs/requirements/`, `skills/requirements/`, the lint script and its fixtures |
-  | S2a | `openspec/specs/verify/`, `openspec/specs/system-map/`, `openspec/specs/architecture-design/` |
-  | S2b, S2c, S2d | `skills/verify/`, `skills/system-map/`, `skills/architecture-design/` |
+  | S2a | `openspec/specs/claim-check/`, `openspec/specs/system-map/`, `openspec/specs/architecture-design/` |
+  | S2b, S2c, S2d | `skills/claim-check/`, `skills/system-map/`, `skills/architecture-design/` |
   | anyone | new files under `docs/adr/` (see numbering) |
 
   If you need to change a file owned by another stream, stop and ask.

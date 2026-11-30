@@ -1,12 +1,12 @@
 # S2: Verification and architecture skills
 
 Three skills (A1, A7, V1):
-- `verify`, a primitive that checks claims and reports how certain each one is;
+- `claim-check`, a primitive that checks claims and reports how certain each one is;
 - `system-map`, which maps an existing system top-down along C4 levels;
 - `architecture-design`, which designs a new system or a change, level by level.
 
 They share plain-text conventions: `CERTAINTY.md` and `METHODS.md` owned by
-`verify`, and `COMMUNICATION.md` owned by `system-map`. Other skills refer to
+`claim-check`, and `COMMUNICATION.md` owned by `system-map`. Other skills refer to
 them by skill name (P4).
 
 ## Inputs
@@ -32,7 +32,7 @@ flags. That follow-up doesn't block anything (W1).
 
 - **Done:** these three files hold the requirements, each one marked
   **decided** or dropped, and a PR is open:
-  - `openspec/specs/verify/spec.md`
+  - `openspec/specs/claim-check/spec.md`
   - `openspec/specs/system-map/spec.md`
   - `openspec/specs/architecture-design/spec.md`
 - **Check:** before the first round, confirm by hand that every requirement
@@ -63,13 +63,13 @@ flags. That follow-up doesn't block anything (W1).
 
 ---
 
-## S2b: verify
+## S2b: claim-check
 
 **Branch:** `stream-2b-verify` · **Status:** built, PR open (not merged)
 
-Built `skills/verify/` (`SKILL.md`, `CERTAINTY.md`, `METHODS.md`, `README.md`),
-a `verify` entry in `.claude-plugin/marketplace.json`, and one eval case per
-scenario in `openspec/specs/verify/spec.md` (46 scenarios, 46 cases).
+Built `skills/claim-check/` (`SKILL.md`, `CERTAINTY.md`, `METHODS.md`, `README.md`),
+a `claim-check` entry in `.claude-plugin/marketplace.json`, and one eval case per
+scenario in `openspec/specs/claim-check/spec.md` (46 scenarios, 46 cases).
 
 **What differs from the original handover:**
 - The per-repo knowledge store (goal 4) is cut from v1, so there is nothing to
@@ -79,7 +79,7 @@ scenario in `openspec/specs/verify/spec.md` (46 scenarios, 46 cases).
   `claude plugin eval` (maintainer's answer: yes), all scenarios get a case,
   with `--no-publish`.
 
-**How the evals work** (`skills/verify/evals/`, run against the skill folder):
+**How the evals work** (`skills/claim-check/evals/`, run against the skill folder):
 - Each case is `prompt.md` + `graders/` + `case.yaml`, with `fixture.sh` seeding
   a tiny fictional repo (`shop`) into the run's working directory. Cases are
   generated from the spec by `_generate.py`: the judge criteria are the
@@ -88,7 +88,7 @@ scenario in `openspec/specs/verify/spec.md` (46 scenarios, 46 cases).
 - Conditions the runtime can't produce (checker crashes, no network, no Docker)
   are stated in the prompt and the skill is expected to behave as if they
   held. This tests the skill's rules, not crash detection.
-- Run: `claude plugin eval skills/verify --runs 1 --ablation none -j 4 --scaffold --judge-model sonnet --max-cost-usd 30 --no-publish`
+- Run: `claude plugin eval skills/claim-check --runs 1 --ablation none -j 4 --scaffold --judge-model sonnet --max-cost-usd 30 --no-publish`
   (about $7.50 per full run at list price).
 - Free checks: `tests/check-eval-coverage.sh` (every scenario has a case),
   `tests/check-one-definition.sh`, `tests/test-install.sh` (temporary `HOME`).
@@ -111,7 +111,7 @@ a git commit): 130 of 138 runs passed. 43 cases passed 3 of 3; not 3 of 3:
 The skill and cases were not changed after this run.
 
 **Follow-up re-run** (after the final run; fixtures are now git repos with one
-commit, and `one-definition-only` gets the skill's files in `./verify-skill/`
+commit, and `one-definition-only` gets the skill's files in `./claim-check-skill/`
 because the run could not read the plugin folder): `the-author-s-reasoning-stays-out`
 3/3, `one-definition-only` 2/3, $1.13 for both. Nothing was changed after it.
 
@@ -179,7 +179,7 @@ inference counts as its evidence; write the real scope in place of X.
 
 **Branch:** `stream-2c-system-map` · **Starts:** when S2b is merged
 
-Build `skills/system-map/` with `COMMUNICATION.md`, using `verify` for the
+Build `skills/system-map/` with `COMMUNICATION.md`, using `claim-check` for the
 current-state map (A4). It uses the same goal shape as S2b: every scenario has
 an eval and passes, the install test passes, and a PR is open. It adds one
 check: an eval run on a small fixture repo shows a map whose every element

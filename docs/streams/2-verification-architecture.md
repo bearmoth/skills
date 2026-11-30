@@ -94,7 +94,8 @@ scenario in `openspec/specs/verify/spec.md` (46 scenarios, 46 cases).
   `tests/check-one-definition.sh`, `tests/test-install.sh` (temporary `HOME`).
 
 **Result of the final full run** (3 runs per case, sonnet judge, $22.40 at list
-price): 130 of 138 runs passed. 43 cases passed 3 of 3; not 3 of 3:
+price; run before the fixture fix below, so its counts are for fixtures without
+a git commit): 130 of 138 runs passed. 43 cases passed 3 of 3; not 3 of 3:
 - `the-author-s-reasoning-stays-out`: 0/3. The final answers keep "I'm fairly
   sure" and "because it only reads" out of the claim and list them as not
   treated as claims, but the judge fails all three. The judge's reasoning isn't
@@ -120,6 +121,41 @@ outside the case folder is rejected by the loader: `scaffold_script:
 load check, claude 2.1.332). A symlink inside the case folder passed that check
 but I could not tell whether a real target would be accepted without a paid
 run (not checked: needs a paid run).
+
+**Baseline run** (follow-up PR; `--ablation with-without`, 3 runs per arm,
+sonnet judge, $4.44 at list price, run on fixtures that are git repos). The
+graders use the skill's certainty vocabulary, so the baseline arm is expected
+to lose where the pass condition is a level name; this measures whether plain
+Claude reaches the same report unaided, not whether it behaves well in general.
+
+| case | with the skill | without |
+|---|---|---|
+| `tests-need-docker` (not checked, with a reason) | 3/3 | 0/3 |
+| `control-fails` (exhaustive claim, failing positive control) | 3/3 | 1/3 |
+| `the-test-was-not-read` (passing test not read) | 3/3 | 1/3 |
+| `verified-with-evidence` | 3/3 | 3/3 |
+| `a-compound-sentence-holds-two-claims` | 2/3 | 2/3 |
+
+The skill beats the baseline on three cases. It does **not** beat it on
+`verified-with-evidence` (both 3/3) or `a-compound-sentence-holds-two-claims`
+(both 2/3): on those, the evals show no benefit from the skill. Three runs per
+arm is a small sample.
+
+**Real-shell cases: added, not run.** Three cases where the checker may run
+commands (`extra-real-shell-claim-holds`, `-claim-false`, `-exit-code`; they
+extend the spec scenarios, so the coverage test skips `extra-*`) could not be
+run: `claude plugin eval` refuses any Bash-granting evaluation in this
+environment ("a credentials file in this environment ... could not be followed
+... a Bash-granting evaluation cannot run here"; verified, ran it, $0 spent).
+So no real "verified (ran it)" or "refuted" from real output is shown yet
+(not checked: the tool will not run Bash here).
+
+**Known gaps (not tested):**
+- crashes and lost network are only described in prompts;
+- the skill is not tested on starting unprompted;
+- the test setup is too small for real exhaustive checks;
+- the plugin entry is untested in a new session;
+- one judge's verdicts are noisy (only votes are exposed).
 
 **Skill changes the evals caused:** standard "not checked" reason wording; no
 word "verified" in entries that did not earn it; split only what the text

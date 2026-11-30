@@ -1,7 +1,8 @@
 #!/bin/sh
 # Every "#### Scenario:" in openspec/specs/verify/spec.md must have an eval case
 # directory skills/verify/evals/<slug>/ with prompt.md and at least one grader, and every
-# case directory must match a scenario. Slug: lowercase, runs of non-alphanumerics
+# case directory must match a scenario (except _* helpers and extra-* cases, which add checks
+# beyond the spec scenarios, e.g. real-shell runs). Slug: lowercase, runs of non-alphanumerics
 # become "-". Free: runs no model. Exit 1 on any gap.
 set -eu
 REPO="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -17,7 +18,7 @@ for s in $slugs; do
   fi
 done
 for d in "$CASES"/*/; do
-  s="$(basename "$d")"; case "$s" in _*) continue;; esac
+  s="$(basename "$d")"; case "$s" in _*|extra-*) continue;; esac
   echo "$slugs" | grep -qx "$s" || { echo "ORPHAN   case with no scenario: $s" >&2; bad=$((bad+1)); }
 done
 echo "$n scenarios, $bad problems"

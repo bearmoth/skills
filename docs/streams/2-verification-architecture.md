@@ -155,6 +155,10 @@ A third try used a fresh temporary `HOME` (only `~/.claude` linked and a copy of
 but the runs could not log in: every run of the one case that started ended with
 `exit 1: Not logged in · Please run /login` (3 runs, $0; the other two cases did not
 start). The login does not carry over to a temporary `HOME`.
+A fourth try, allowed by the maintainer, used a fresh temporary `HOME` with its own
+login (no `.aws`, `.kube` or `.granted` in it, `--trust-plugin`). It was refused with
+the same text as the first try (9 runs, 3 cases, $0). The environment variables the
+shell passed on were not checked, so the cause of this refusal is not established.
 So the three cases are **still not run**, and no real "verified (ran it)" or
 "refuted" from real output is shown (not checked: the tool will not run Bash
 in this environment).

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: stated-sits-between-can-t-be-checked-and-inferred
+context:
+  scaffold_script: fixture.sh

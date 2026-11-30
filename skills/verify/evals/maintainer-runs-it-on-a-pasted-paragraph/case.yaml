@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: maintainer-runs-it-on-a-pasted-paragraph
+context:
+  scaffold_script: fixture.sh

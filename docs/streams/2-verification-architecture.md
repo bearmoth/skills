@@ -93,12 +93,28 @@ scenario in `openspec/specs/verify/spec.md` (46 scenarios, 46 cases).
 - Free checks: `tests/check-eval-coverage.sh` (every scenario has a case),
   `tests/check-one-definition.sh`, `tests/test-install.sh` (temporary `HOME`).
 
-**Result of the last full run:** 44 of 46 cases passed, one run each.
-`a-reviewer-skill-reuses-it` failed once and then passed 3 of 3 on a re-run.
-`one-definition-only` fails under the LLM judge (3 of 3): the answer is right
-and the deterministic check passes, but the judge reads `SKILL.md` and
-`METHODS.md` restating rules from `CERTAINTY.md` as a second definition. Open.
-Single runs are noisy: one run per case is a sample, not a pass-rate.
+**Result of the final full run** (3 runs per case, sonnet judge, $22.40 at list
+price): 130 of 138 runs passed. 43 cases passed 3 of 3; not 3 of 3:
+- `the-author-s-reasoning-stays-out`: 0/3. The final answers keep "I'm fairly
+  sure" and "because it only reads" out of the claim and list them as not
+  treated as claims, but the judge fails all three. The judge's reasoning isn't
+  exposed (only its votes), so the cause is not established.
+- `one-definition-only`: 1/3. The failing run's answer says it couldn't read the
+  skill's files (the run's permission mode denied Read/Grep on the plugin
+  folder), so that failure is the run's environment, not the skill's wording.
+  Earlier runs failed because the judge read restated rules as a second
+  definition; after moving each rule to one file, that reading was not seen in
+  this run, but one passing run is not evidence it is fixed.
+- `a-reviewer-skill-reuses-it`: 2/3, `only-one-method-is-available`: 2/3,
+  `verified-with-evidence`: 2/3. Judge votes only; causes not established.
+The skill and cases were not changed after this run.
+
+**Shared fixture script:** each case keeps its own copy of `fixture.sh`. A path
+outside the case folder is rejected by the loader: `scaffold_script:
+../_shared-fixture.sh` gives "escapes the case directory" (verified, ran it, free
+load check, claude 2.1.332). A symlink inside the case folder passed that check
+but I could not tell whether a real target would be accepted without a paid
+run (not checked: needs a paid run).
 
 **Skill changes the evals caused:** standard "not checked" reason wording; no
 word "verified" in entries that did not earn it; split only what the text

@@ -22,10 +22,10 @@
       "keywords": ["git", "comedy", "roast", "fun"]
     },
     {
-      "name": "verify",
+      "name": "claim-check",
       "source": "./",
       "strict": false,
-      "skills": ["./skills/verify"],
+      "skills": ["./skills/claim-check"],
       "description": "Check claims and report how certain each one is. A fresh agent tries to refute each claim; every claim gets a certainty level, and 'unknown' and 'not checked' are valid results.",
       "version": "0.1.0",
       "author": {

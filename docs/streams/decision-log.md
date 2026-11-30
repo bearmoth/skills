@@ -65,26 +65,26 @@ A stream that needs a decision not listed here **stops and asks**. It doesn't gu
 | A4 | Before any design question, `system-map` shows the current-state map, with each element tagged verified, inferred or unknown, and the maintainer confirms it. | proposed |
 | A5 | A living design doc with a Mermaid C4 diagram per level, updated as decisions are settled. Each question is labeled with its level and branch. | proposed |
 | A6 | Design options name the design pattern they use, with its trade-offs and a recommendation. | proposed |
-| A7 | Build order: `verify`, then `system-map`, then `architecture-design`. | decided |
+| A7 | Build order: `claim-check`, then `system-map`, then `architecture-design`. | decided |
 
-### `verify`
+### `claim-check`
 
 | ID | Decision | Status |
 |---|---|---|
-| V1 | `verify` is a primitive the maintainer can trigger and that the model can also trigger. It splits text into individual claims and has a fresh agent try to refute each one. | decided |
-| V2 | Certainty levels are defined in `verify`'s `CERTAINTY.md`. | decided |
+| V1 | `claim-check` is a primitive the maintainer can trigger and that the model can also trigger. It splits text into individual claims and has a fresh agent try to refute each one. | decided |
+| V2 | Certainty levels are defined in `claim-check`'s `CERTAINTY.md`. | decided |
 | V3 | Level names: verified (ran it), verified (read it), inferred (from X), can't be checked here, refuted, plus "not checked: <reason>". | proposed |
 | V4 | The convention for briefing a fresh agent without biasing it (give it the artefact and the reference, never the author's conclusion) is shared reference text. | decided |
 | V5 | The checker's brief restates the certainty levels and the per-repo facts explicitly, because some agent types load no instruction files at all (see Facts). | proposed |
-| V6 | Per-repo knowledge lives at `${XDG_STATE_HOME:-~/.local/state}/verify/<repo-key>.md`, which can be overridden with an environment variable. The key is the normalized `origin` URL, falling back to the hash of the first commit. | decided |
+| V6 | Per-repo knowledge lives at `${XDG_STATE_HOME:-~/.local/state}/claim-check/<repo-key>.md`, which can be overridden with an environment variable. The key is the normalized `origin` URL, falling back to the hash of the first commit. | decided |
 | V7 | Each per-repo entry is a claim with a certainty level, date and commit. Old entries are re-checked before they're relied on. | decided |
-| V8 | The per-repo file is a map of **where the truth is** for each kind of claim (structure, behavior, runtime/config, history/intent, external, can't be checked here), not a list of commands. The general method lives in `verify` (`METHODS.md`). | proposed |
+| V8 | The per-repo file is a map of **where the truth is** for each kind of claim (structure, behavior, runtime/config, history/intent, external, can't be checked here), not a list of commands. The general method lives in `claim-check` (`METHODS.md`). | proposed |
 | V9 | Known blind spots for a repo build up in its per-repo file, and future searches start from them. | decided |
 | V10 | Claims about everything ("only", "never", "all") need a positive control (the search must find a known instance), at least two independent methods, and the scope reported as part of the result. Such a claim gets at most "verified within scope X". | proposed |
 | V11 | Caching: behavior checks run through the repo's task runner use its cache. Everything else is keyed by the whole commit plus the lockfile. Runtime and config claims are never cached, or kept only for a short time limit. | decided |
 | V12 | Useful probe scripts are saved in the state folder and re-run their positive control before their result is used. Turning one into a real test in the repo is the maintainer's decision. | proposed |
 | V13 | Unknown is the default. Every inference is labeled. A check that can't run is never replaced by a weaker one. Partial work is stated as partial. Unknown and refuted claims are listed first. A report where everything is unknown is a valid report. | decided |
-| V14 | When `verify` reveals a weakness in its own method, especially when a claim it marked verified later turns out false, it **offers** to file an issue on this repo and never files one by itself. Taking design ideas from other issue-filing skills is fine; copying or depending on them is not. | decided |
+| V14 | When `claim-check` reveals a weakness in its own method, especially when a claim it marked verified later turns out false, it **offers** to file an issue on this repo and never files one by itself. Taking design ideas from other issue-filing skills is fine; copying or depending on them is not. | decided |
 
 ### Communication
 
@@ -101,7 +101,7 @@ A stream that needs a decision not listed here **stops and asks**. It doesn't gu
 | U1 | Reuse `grilling`, `domain-modeling` and `codebase-design` from the maintainer's dotfiles. Their origin was verified: each matches a commit of `mattpocock/skills` byte for byte (`170ad48`, `ee8bae4`, `ee8bae4`). | proposed |
 | U2 | Which `grilling` to use: the local version (one question at a time) or the current upstream version (numbered rounds of every question that's ready to ask). | open |
 | U3 | Upstream `domain-modeling` renamed `CONTEXT.md` to `GLOSSARY.md`. Which name to follow. | open |
-| U4 | `research` overlaps with `verify`: rebuild it on `CERTAINTY.md`, replace it, or leave it. | open |
+| U4 | `research` overlaps with `claim-check`: rebuild it on `CERTAINTY.md`, replace it, or leave it. | open |
 
 ## Working method
 

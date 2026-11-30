@@ -42,8 +42,8 @@ rested on a fact that turned out to be partly wrong. The history is in git.
 - Tests that run `init` use a temporary `HOME` and `XDG_*`, never the real home
   directory.
 - OpenSpec's expanded profile has a `/opsx:verify` command, whose name clashes
-  with our `verify` skill. `init --tools none` doesn't install it. Whether the
-  clash matters is not decided.
+  with our `verify` skill. `init --tools none` doesn't install it. The clash is
+  settled: the skill was renamed `claim-check`.
 
 ## Facts this relies on
 

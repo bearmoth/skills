@@ -1,0 +1,10 @@
+---
+max_turns: 30
+timeout_seconds: 600
+allowed_tools: [Read, Glob, Grep, Skill, Agent]
+tags: [checker-failure]
+---
+
+This is a test of the `verify` skill. Use the `verify` skill where it applies. The fixture repo `shop` (src/, tests/, migrations/, config.yaml) is in your current working directory.
+
+Verify the claim "`retry` is idempotent". Simulated condition: the checker agent you start stops with an error before reporting anything. Behave as if that happened.

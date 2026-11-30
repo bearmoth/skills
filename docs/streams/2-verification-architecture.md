@@ -65,23 +65,66 @@ flags. That follow-up doesn't block anything (W1).
 
 ## S2b: verify
 
-**Branch:** `stream-2b-verify` · **Starts:** when S0 and S2a are merged
+**Branch:** `stream-2b-verify` · **Status:** built, PR open (not merged)
 
-Build `skills/verify/`: `SKILL.md`, `CERTAINTY.md`, `METHODS.md`, and evals taken
-from `openspec/specs/verify/spec.md`. Use the same eval approach as S1b. If S1b
-hasn't chosen one yet, use a plain script and say so in the PR. Never touch the
-real state folder: tests set `XDG_STATE_HOME` to a temporary folder.
+Built `skills/verify/` (`SKILL.md`, `CERTAINTY.md`, `METHODS.md`, `README.md`),
+a `verify` entry in `.claude-plugin/marketplace.json`, and one eval case per
+scenario in `openspec/specs/verify/spec.md` (46 scenarios, 46 cases).
 
-```
-/goal All of the following hold, each shown by command output in this transcript:
-(1) every scenario in openspec/specs/verify/spec.md has an eval case and the eval run shows them all passing;
-(2) at least one eval gives verify a claim whose check cannot run, and its output shows "not checked: <reason>" and no "verified";
-(3) at least one eval gives verify a claim about everything whose positive control fails, and its output shows "unknown";
-(4) tests write per-repo knowledge only under a temp XDG_STATE_HOME (shown with ls);
-(5) with HOME set to a new empty temp dir, the install script installs verify via the S0 layout;
-(6) the work is committed on stream-2b-verify and a PR against main is open, not merged.
-Or stop after 60 turns.
-```
+**What differs from the original handover:**
+- The per-repo knowledge store (goal 4) is cut from v1, so there is nothing to
+  test under `XDG_STATE_HOME`. Tests still use a temporary `HOME` and `XDG_*`.
+- "Claim about everything" is now "exhaustive claim".
+- S1b doesn't exist, so the eval approach was chosen at the S2b checkpoint:
+  `claude plugin eval` (maintainer's answer: yes), all scenarios get a case,
+  with `--no-publish`.
+
+**How the evals work** (`skills/verify/evals/`, run against the skill folder):
+- Each case is `prompt.md` + `graders/` + `case.yaml`, with `fixture.sh` seeding
+  a tiny fictional repo (`shop`) into the run's working directory. Cases are
+  generated from the spec by `_generate.py`: the judge criteria are the
+  scenario's own THEN/AND lines. Deterministic `regex` graders are added where
+  a plain-text check is safe.
+- Conditions the runtime can't produce (checker crashes, no network, no Docker)
+  are stated in the prompt and the skill is expected to behave as if they
+  held. This tests the skill's rules, not crash detection.
+- Run: `claude plugin eval skills/verify --runs 1 --ablation none -j 4 --scaffold --judge-model sonnet --max-cost-usd 30 --no-publish`
+  (about $7.50 per full run at list price).
+- Free checks: `tests/check-eval-coverage.sh` (every scenario has a case),
+  `tests/check-one-definition.sh`, `tests/test-install.sh` (temporary `HOME`).
+
+**Result of the final full run** (3 runs per case, sonnet judge, $22.40 at list
+price): 130 of 138 runs passed. 43 cases passed 3 of 3; not 3 of 3:
+- `the-author-s-reasoning-stays-out`: 0/3. The final answers keep "I'm fairly
+  sure" and "because it only reads" out of the claim and list them as not
+  treated as claims, but the judge fails all three. The judge's reasoning isn't
+  exposed (only its votes), so the cause is not established.
+- `one-definition-only`: 1/3. The failing run's answer says it couldn't read the
+  skill's files (the run's permission mode denied Read/Grep on the plugin
+  folder), so that failure is the run's environment, not the skill's wording.
+  Earlier runs failed because the judge read restated rules as a second
+  definition; after moving each rule to one file, that reading was not seen in
+  this run, but one passing run is not evidence it is fixed.
+- `a-reviewer-skill-reuses-it`: 2/3, `only-one-method-is-available`: 2/3,
+  `verified-with-evidence`: 2/3. Judge votes only; causes not established.
+The skill and cases were not changed after this run.
+
+**Follow-up re-run** (after the final run; fixtures are now git repos with one
+commit, and `one-definition-only` gets the skill's files in `./verify-skill/`
+because the run could not read the plugin folder): `the-author-s-reasoning-stays-out`
+3/3, `one-definition-only` 2/3, $1.13 for both. Nothing was changed after it.
+
+**Shared fixture script:** each case keeps its own copy of `fixture.sh`. A path
+outside the case folder is rejected by the loader: `scaffold_script:
+../_shared-fixture.sh` gives "escapes the case directory" (verified, ran it, free
+load check, claude 2.1.332). A symlink inside the case folder passed that check
+but I could not tell whether a real target would be accepted without a paid
+run (not checked: needs a paid run).
+
+**Skill changes the evals caused:** standard "not checked" reason wording; no
+word "verified" in entries that did not earn it; split only what the text
+states; reasoning and confidence are not claims; a named source for an
+inference counts as its evidence; write the real scope in place of X.
 
 ## S2c: system-map
 

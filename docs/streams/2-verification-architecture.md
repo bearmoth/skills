@@ -150,6 +150,11 @@ environment ("a credentials file in this environment ... could not be followed
 A second try, with `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` pointed at an
 empty temporary file for that one command, was refused the same way (3 runs per
 case, all refused, $0). Full text of the refusal: "a credentials file in this environment (the AWS config / shared credentials file, the GCP application-default credentials, a kubeconfig, or an Anthropic profile config) could not be followed (an AWS credential_process / credential_source cannot be excluded from the shell), so the Bash sandbox cannot exclude the files it points at — a Bash-granting evaluation cannot run here"
+A third try used a fresh temporary `HOME` (only `~/.claude` linked and a copy of
+`~/.claude.json`, plus `--trust-plugin`). It got past the Bash credentials check,
+but the runs could not log in: every run of the one case that started ended with
+`exit 1: Not logged in · Please run /login` (3 runs, $0; the other two cases did not
+start). The login does not carry over to a temporary `HOME`.
 So the three cases are **still not run**, and no real "verified (ran it)" or
 "refuted" from real output is shown (not checked: the tool will not run Bash
 in this environment).

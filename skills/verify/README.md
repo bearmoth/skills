@@ -16,6 +16,8 @@ and briefing convention. Other skills cite both by the skill name `verify`.
 The requirements are in `openspec/specs/verify/spec.md`; the evals are in
 `skills/verify/evals/`.
 
+**Test quality:** a "verified (ran it)" that rests on an existing test is only as strong as that test. Improving the tests, for example with mutation testing or parameterised and property-based tests, improves `verify`'s accuracy.
+
 **Example:** `/verify sync calls fetchOrders, and fetchOrders is the only caller of the payments API`
 gives two claims; the second is exhaustive, so it gets a positive control and
 two independent methods, and is reported at best as "verified within scope X".

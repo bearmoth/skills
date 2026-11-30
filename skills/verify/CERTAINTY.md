@@ -5,9 +5,9 @@ of them. Other skills cite it as "`verify`'s certainty levels".
 
 | Level | Means |
 |---|---|
-| **verified (ran it)** | A command, probe or test was executed and its output showed the claim holds. A passing existing test counts only if the checker read it and its assertion checks the claimed behaviour. |
+| **verified (ran it)** | A command, probe or test was executed and its output showed the claim holds. When the evidence is a passing existing test, see "Passing tests as evidence" in `METHODS.md`. |
 | **verified (read it)** | The checker read the code or text that establishes the claim, but did not execute it. |
-| **verified within scope X** | The most an exhaustive claim ("only", "never", "all", "nothing", or the same meaning) can get. X names what was searched: paths, tracked or not, commit. It also names what was not covered. |
+| **verified within scope X** | The most an exhaustive claim can get. What it takes, and what X must name, is in "Exhaustive claims" in `METHODS.md`. |
 | **inferred (from X)** | A conclusion from something weaker than the claim itself. X must name what it was inferred from, such as a function name and its call sites, a README, a test passing. That named source is the evidence the rule below asks for. "Common practice" is not a source. |
 | **stated (by the maintainer)** | The maintainer said it and nothing has checked it. It is never shown as verified. |
 | **can't be checked here** | No check is possible from this environment (for example, it needs production access). |

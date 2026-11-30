@@ -36,9 +36,7 @@ For each claim that is not just "stated":
 - Brief it following the briefing convention in `METHODS.md`: the claim and the
   reference only, never your reasoning or confidence, an instruction to refute,
   and the full text of `CERTAINTY.md` pasted into the brief.
-- If the check cannot run (no network, no Docker, no access), the level is
-  "not checked: <reason>" or "can't be checked here". Do not substitute a
-  weaker check, and do not answer from memory.
+- If the check cannot run, follow "A check that cannot run" in `METHODS.md`.
 - If you run out of turns, claims not yet checked are
   "not checked: turn limit reached". Partly checked ones are
   "unknown (partial: …)".
@@ -50,13 +48,8 @@ Do not pass the checker's answer through unexamined:
 - Crash, no result, or a level not in `CERTAINTY.md` (such as "probably true"):
   "not checked: checker failed". Never "unknown" on the strength of a check that
   never finished.
-- A verified, refuted or inferred level with no cited evidence: "unknown". An
-  inference with no named source: "unknown".
-- A passing test counts as "verified (ran it)" only per `METHODS.md`.
-- Exhaustive claims: no "verified" without a passed positive control that used
-  the same search, and two independent methods. At best
-  "verified within scope X". Name the methods and the scope. A failed control is
-  "unknown" and the report says so. Methods that disagree: "refuted".
+- Apply the evidence rule in `CERTAINTY.md` to every verified, refuted or inferred level.
+- Apply "Passing tests as evidence" and "Exhaustive claims" in `METHODS.md`.
 
 ## 4. Report
 

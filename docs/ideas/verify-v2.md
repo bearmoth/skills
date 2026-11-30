@@ -237,6 +237,10 @@ The maintainer's concern behind it: reading a test's assertion, as v1 requires, 
 
 It relates to the open scenario rule against vacuous passes in ADR-0002.
 
+### For the usage docs (README), not a requirement
+
+A "verified (ran it)" that rests on an existing test is only as strong as that test. Improving the tests, for example with mutation testing or parameterised and property-based tests, improves `verify`'s accuracy.
+
 ### Draft text (draft, never approved)
 
 #### A passing test must be shown to fail when the behaviour is broken

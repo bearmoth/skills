@@ -147,8 +147,12 @@ extend the spec scenarios, so the coverage test skips `extra-*`) could not be
 run: `claude plugin eval` refuses any Bash-granting evaluation in this
 environment ("a credentials file in this environment ... could not be followed
 ... a Bash-granting evaluation cannot run here"; verified, ran it, $0 spent).
-So no real "verified (ran it)" or "refuted" from real output is shown yet
-(not checked: the tool will not run Bash here).
+A second try, with `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` pointed at an
+empty temporary file for that one command, was refused the same way (3 runs per
+case, all refused, $0). Full text of the refusal: "a credentials file in this environment (the AWS config / shared credentials file, the GCP application-default credentials, a kubeconfig, or an Anthropic profile config) could not be followed (an AWS credential_process / credential_source cannot be excluded from the shell), so the Bash sandbox cannot exclude the files it points at — a Bash-granting evaluation cannot run here"
+So the three cases are **still not run**, and no real "verified (ran it)" or
+"refuted" from real output is shown (not checked: the tool will not run Bash
+in this environment).
 
 **Known gaps (not tested):**
 - crashes and lost network are only described in prompts;

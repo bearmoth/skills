@@ -237,7 +237,7 @@ The maintainer's concern behind it: reading a test's assertion, as v1 requires, 
 
 It relates to the open scenario rule against vacuous passes in ADR-0002.
 
-Moved to `skills/claim-check/README.md`.
+The note for the usage docs (a "verified (ran it)" that rests on a test is only as strong as that test) moved to `skills/claim-check/README.md`.
 
 ### Draft text (draft, never approved)
 
@@ -250,3 +250,18 @@ When `claim-check` relies on a passing existing test for a behaviour claim, the 
 - AND the test still passes after `parseDate` is changed to accept an empty string
 - WHEN the checker reports
 - THEN the claim is not "verified (ran it)"
+
+## Is "the tests pass" an exhaustive claim?
+
+An open question, not an idea for a change yet. Nothing is decided.
+
+"The integration tests pass" means *all* of them pass, so it can be read as an exhaustive claim ("all"). v1 doesn't say whether it is one.
+
+Where it came up: in one of three re-runs of the eval case `tests-need-docker` after the rename (PR #6), `claim-check` treated the claim as exhaustive. Its level was still right ("not checked: Docker is not available"), but it added a note that a passing run would give at most "verified within scope X". That tripped the case's check that the report must not contain "verified".
+
+The two answers lead different ways:
+
+- **It is exhaustive.** The skill's note was correct, and the case's check is too strict: it should ban "verified" as the claim's level, not the word anywhere in the report.
+- **It isn't.** The skill should be told not to read a test-suite claim as exhaustive, and the case stays as it is.
+
+Deciding it needs the maintainer, via a new OpenSpec change.

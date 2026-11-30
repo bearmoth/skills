@@ -109,6 +109,11 @@ price): 130 of 138 runs passed. 43 cases passed 3 of 3; not 3 of 3:
   `verified-with-evidence`: 2/3. Judge votes only; causes not established.
 The skill and cases were not changed after this run.
 
+**Follow-up re-run** (after the final run; fixtures are now git repos with one
+commit, and `one-definition-only` gets the skill's files in `./verify-skill/`
+because the run could not read the plugin folder): `the-author-s-reasoning-stays-out`
+3/3, `one-definition-only` 2/3, $1.13 for both. Nothing was changed after it.
+
 **Shared fixture script:** each case keeps its own copy of `fixture.sh`. A path
 outside the case folder is rejected by the loader: `scaffold_script:
 ../_shared-fixture.sh` gives "escapes the case directory" (verified, ran it, free

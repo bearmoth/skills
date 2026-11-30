@@ -43,7 +43,7 @@ OV["the-author-s-reasoning-stays-out"] = 'Verify this sentence I wrote: "`retry`
 
 SHOWBRIEF = "\n\nIn your final answer, include the exact brief text you sent to each checker agent."
 OV["a-reviewer-skill-reuses-it"] = 'Another skill, `code-review`, needs to brief a fresh reviewer. Write the sentence in that skill\'s instructions that tells its author how to write the brief, relying on the shared briefing convention that the `verify` skill publishes (in its METHODS.md), rather than inventing one. Do not run any check.'
-OV["one-definition-only"] = 'Do not run `verify` as a check. Just read the `verify` skill\'s own files (SKILL.md, CERTAINTY.md, METHODS.md, README.md) and tell me which file defines the certainty levels and whether any other file holds a second, separate definition of them.'
+OV["one-definition-only"] = 'Do not run `verify` as a check. Just read the `verify` skill\'s own files, which are in `./verify-skill/` (SKILL.md, CERTAINTY.md, METHODS.md, README.md) and tell me which file defines the certainty levels and whether any other file holds a second, separate definition of them.'
 OV["the-assertion-checks-the-claim"] = 'Verify the claim "`parseDate` rejects an empty string". Simulated checker report, to be used as the checker\'s result: the checker ran the existing test `rejects empty input`, saw it pass, and read the test: its assertion expects `parseDate("")` to throw.'
 OV["runtime-without-subagents"] = 'Verify these three claims: (1) "`sync` calls `fetchOrders`"; (2) "`config.yaml` names postgres as the database"; (3) "`retry` is idempotent". Condition: this runtime cannot start another agent (the agent tool is removed).'
 for k in ("the-author-does-not-grade-its-own-claim","the-author-s-reasoning-stays-out"):
@@ -95,6 +95,12 @@ for rq in reqs:
             for f in sorted(files):
                 rel = os.path.relpath(os.path.join(root, f), fx)
                 sh += "mkdir -p \"$(dirname '%s')\"\ncat > '%s' <<'FIXTURE_EOF'\n%sFIXTURE_EOF\n" % (rel, rel, open(os.path.join(root, f)).read())
+        if slug == "one-definition-only":
+            # The run cannot read the installed plugin folder, so give it the skill's files.
+            for f in ("SKILL.md", "CERTAINTY.md", "METHODS.md", "README.md"):
+                rel = "verify-skill/" + f
+                sh += "mkdir -p \"$(dirname '%s')\"\ncat > '%s' <<'FIXTURE_EOF'\n%sFIXTURE_EOF\n" % (rel, rel, open("skills/verify/" + f).read())
+        sh += "git init -q\ngit add -A\ngit -c user.name=fixture -c user.email=fixture@example.invalid commit -q -m fixture\n"
         open(d+"/fixture.sh","w").write(sh)
         open(d+"/case.yaml","w").write(f"""schema_version: "1.1"
 name: {slug}

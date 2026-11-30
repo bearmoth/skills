@@ -46,3 +46,6 @@ export class UserRepo {
   save(user: User) { return db.run("INSERT INTO users (id, name) VALUES (?, ?)", [user.id, user.name]); }
 }
 FIXTURE_EOF
+git init -q
+git add -A
+git -c user.name=fixture -c user.email=fixture@example.invalid commit -q -m fixture

@@ -226,3 +226,25 @@ The `verify` skill SHALL NOT copy or depend on another issue-filing skill.
 - WHEN `verify` offers to file an issue
 - THEN its own instructions describe the offer and the issue
 - AND it does not invoke or include the other skill
+
+## Showing a test can fail
+
+Before counting a passing test as evidence for a behaviour claim, the checker would also show that the test fails when the claimed behaviour is broken, which is mutation testing.
+
+Deferred: not for v1, per the maintainer, 2026-11-30 (PR #3 review).
+
+The maintainer's concern behind it: reading a test's assertion, as v1 requires, doesn't guard against wrong test logic, an inverted assertion or other logical errors in the test. A test that can't fail proves nothing.
+
+It relates to the open scenario rule against vacuous passes in ADR-0002.
+
+### Draft text (draft, never approved)
+
+#### A passing test must be shown to fail when the behaviour is broken
+When `verify` relies on a passing existing test for a behaviour claim, the `verify` skill SHALL show that the test fails when the claimed behaviour is broken before giving the claim "verified (ran it)".
+
+##### Scenario: The test cannot fail
+- GIVEN the claim "`parseDate` rejects an empty string"
+- AND the test `rejects empty input` passes
+- AND the test still passes after `parseDate` is changed to accept an empty string
+- WHEN the checker reports
+- THEN the claim is not "verified (ran it)"

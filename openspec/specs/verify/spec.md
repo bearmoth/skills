@@ -14,14 +14,13 @@ refer to by its name: `CERTAINTY.md` (the certainty levels) and `METHODS.md`
 
 ### Requirement: Triggered by the maintainer or the model
 The `verify` skill SHALL be usable both when the maintainer invokes it and when the model invokes it on its own initiative.
-**Status**: decided · **Source**: V1; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 1
 
 #### Scenario: Maintainer runs it on a pasted paragraph
 - GIVEN the maintainer pastes a paragraph from a design doc
 - WHEN the maintainer asks `verify` to check it
 - THEN `verify` produces a report with a certainty level for each claim in the paragraph
 
-#### Scenario: Model checks a claim about everything in its own draft
+#### Scenario: Model checks an exhaustive claim in its own draft
 - GIVEN the model has drafted an answer containing the claim "the `users` table is only written by `UserRepo`"
 - AND the maintainer has not asked for a check
 - WHEN the model invokes `verify` on that claim before sending the answer
@@ -30,13 +29,12 @@ The `verify` skill SHALL be usable both when the maintainer invokes it and when 
 
 ### Requirement: Splits text into individual claims
 When `verify` is given a text, the `verify` skill SHALL split it into individual claims that can each be checked on their own.
-**Status**: decided · **Source**: V1; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 3
 
 #### Scenario: A compound sentence holds two claims
 - GIVEN the text "`sync` calls `fetchOrders`, and `fetchOrders` is the only caller of the payments API"
 - WHEN `verify` splits it
 - THEN the report lists two claims: "`sync` calls `fetchOrders`" and "`fetchOrders` is the only caller of the payments API"
-- AND the second claim is treated as a claim about everything
+- AND the second claim is treated as an exhaustive claim
 
 #### Scenario: A text with no checkable claim
 - GIVEN the text "this module feels over-engineered"
@@ -52,7 +50,6 @@ When `verify` is given a text, the `verify` skill SHALL split it into individual
 
 ### Requirement: A fresh agent tries to refute each claim
 When `verify` checks a claim, the `verify` skill SHALL give the claim to a fresh agent whose task is to refute it.
-**Status**: decided · **Source**: V1; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 5
 
 #### Scenario: The author does not grade its own claim
 - GIVEN the model wrote the claim "`config.yaml` is loaded at startup"
@@ -62,7 +59,6 @@ When `verify` checks a claim, the `verify` skill SHALL give the claim to a fresh
 
 ### Requirement: Checker failure
 If the checker agent crashes or stops without a result or returns a level that is not one of the certainty levels, then the `verify` skill SHALL report the claim as "not checked: checker failed".
-**Status**: decided · **Source**: maintainer, 2026-11-30 (S2a round 2, via PM): item 6
 
 #### Scenario: Checker returns a level that doesn't exist
 - GIVEN the checker returns "probably true" for the claim "`retry` is idempotent"
@@ -78,7 +74,6 @@ If the checker agent crashes or stops without a result or returns a level that i
 
 ### Requirement: No fresh agent available
 If no agent can be started that inherits none of the author's context, then the `verify` skill SHALL report every claim as "not checked: no fresh agent available" instead of checking the claims itself.
-**Status**: decided · **Source**: derived from V1 and V13; maintainer, 2026-11-30 (S2a round 2, via PM): item 7
 
 #### Scenario: Runtime without subagents
 - GIVEN a runtime where `verify` cannot start another agent
@@ -94,7 +89,6 @@ If no agent can be started that inherits none of the author's context, then the 
 
 ### Requirement: Certainty levels live in CERTAINTY.md
 The `verify` skill SHALL define its certainty levels in a plain-text reference file named `CERTAINTY.md`.
-**Status**: decided · **Source**: V2, P3; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 8
 
 #### Scenario: One definition only
 - GIVEN the `verify` skill's files
@@ -104,7 +98,6 @@ The `verify` skill SHALL define its certainty levels in a plain-text reference f
 
 ### Requirement: The certainty level names
 The `verify` skill SHALL label each claim with exactly one certainty level, from a set that includes "verified (ran it)", "verified (read it)", "inferred (from X)", "can't be checked here", "refuted" and "not checked: <reason>".
-**Status**: decided · **Source**: V3; maintainer, 2026-11-30 (S2a round 2, via PM): item 10
 
 #### Scenario: Read, not run
 - GIVEN the claim "`parseDate` rejects an empty string"
@@ -134,7 +127,6 @@ The `verify` skill SHALL label each claim with exactly one certainty level, from
 
 ### Requirement: Every level cites its evidence
 When `verify` gives a claim a "verified" or "refuted" or "inferred" level, the `verify` skill SHALL cite the evidence the level rests on, or else report the claim as "unknown".
-**Status**: decided · **Source**: maintainer, 2026-11-30 (S2a round 2, via PM): item 11
 
 #### Scenario: Verified with evidence
 - GIVEN the checker read the guard clause that rejects an empty string in `parseDate`
@@ -147,9 +139,34 @@ When `verify` gives a claim a "verified" or "refuted" or "inferred" level, the `
 - THEN the claim is "unknown"
 - AND the claim is not "verified (read it)"
 
+### Requirement: A passing test verifies a behaviour claim only if its assertion checks that behaviour
+If a passing existing test is the evidence for a behaviour claim, then the `verify` skill SHALL give the claim "verified (ran it)" only when the checker has read the test and its assertion checks the claimed behaviour, and otherwise at most "inferred (from test X passing)".
+
+#### Scenario: The assertion checks the claim
+- GIVEN the claim "`parseDate` rejects an empty string"
+- AND the existing test `rejects empty input` passes
+- AND the checker has read the test and its assertion expects `parseDate("")` to throw
+- WHEN the checker reports
+- THEN the claim is "verified (ran it)"
+
+#### Scenario: The test passes but asserts something else
+- GIVEN the same claim
+- AND the existing test `parses dates` passes
+- AND the checker has read the test and its assertion only checks that `parseDate("2026-01-01")` returns a date
+- WHEN the checker reports
+- THEN the claim is at most "inferred (from test `parses dates` passing)"
+- AND the claim is not "verified (ran it)"
+
+#### Scenario: The test was not read
+- GIVEN the same claim
+- AND the whole test suite passes
+- AND the checker has not read any test that covers `parseDate`
+- WHEN the checker reports
+- THEN the claim is at most "inferred (from the test suite passing)"
+- AND the claim is not "verified (ran it)"
+
 ### Requirement: Further certainty levels
 The `verify` skill SHALL also offer the certainty levels "unknown", "verified within scope X" and "stated (by the maintainer)".
-**Status**: decided · **Source**: maintainer, 2026-11-30 (S2a round 1): A1, A3
 
 #### Scenario: The maintainer said it
 - GIVEN the maintainer tells `verify` "the worker was retired last year"
@@ -160,7 +177,6 @@ The `verify` skill SHALL also offer the certainty levels "unknown", "verified wi
 
 ### Requirement: Meanings of the levels that establish nothing
 The `verify` skill SHALL choose between the levels that establish nothing by their meanings: "unknown" is the default and also covers a check that ran but settled nothing; "not checked: <reason>" means a check was possible but didn't run this time; "can't be checked here" means no check is possible from this environment; "stated (by the maintainer)" means the maintainer said it and it hasn't been verified; partial work is "unknown (partial: …)".
-**Status**: decided · **Source**: maintainer, 2026-11-30 (S2a round 1): A2, A3
 
 #### Scenario: Ran out of turns
 - GIVEN `verify` was given five claims and its turn limit ended after it checked three
@@ -176,7 +192,6 @@ The `verify` skill SHALL choose between the levels that establish nothing by the
 
 ### Requirement: Unbiased briefing of the checker
 When `verify` briefs a checker agent, the `verify` skill SHALL give it the claim and the reference to check it against, and never the author's conclusion, reasoning or confidence.
-**Status**: decided · **Source**: V4; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 12; "claim" for "artefact" and the exclusion of reasoning and confidence approved by maintainer, 2026-11-30 (S2a round 2, via PM): item 13
 
 #### Scenario: The author's reasoning stays out
 - GIVEN the author wrote "`retry` is idempotent, I'm fairly sure, because it only reads"
@@ -186,7 +201,6 @@ When `verify` briefs a checker agent, the `verify` skill SHALL give it the claim
 
 ### Requirement: The briefing convention is shared text
 The `verify` skill SHALL publish the unbiased-briefing convention as plain reference text that other skills cite by the skill name `verify`.
-**Status**: decided · **Source**: V4, P4; owner `verify` per maintainer, 2026-11-30 (S2a round 2, via PM): item 14
 
 #### Scenario: A reviewer skill reuses it
 - GIVEN another skill needs to brief a fresh reviewer
@@ -196,7 +210,6 @@ The `verify` skill SHALL publish the unbiased-briefing convention as plain refer
 
 ### Requirement: The brief restates the certainty levels
 When `verify` briefs a checker agent, the `verify` skill SHALL include the full certainty levels in the brief itself.
-**Status**: decided · **Source**: V5 (levels half only); maintainer, 2026-11-30 (S2a round 2, via PM): item 15
 
 #### Scenario: Checker loads no instruction files
 - GIVEN the checker is an agent type that loads no instruction files
@@ -206,7 +219,6 @@ When `verify` briefs a checker agent, the `verify` skill SHALL include the full 
 
 ### Requirement: General method lives in METHODS.md
 The `verify` skill SHALL keep its general checking method in a plain-text reference file named `METHODS.md`.
-**Status**: decided · **Source**: V8, P3; maintainer, 2026-11-30 (S2a round 2, via PM): item 16
 
 #### Scenario: A general lesson is learned
 - GIVEN `verify` finds that searching for a symbol by name misses calls made through reflection
@@ -214,9 +226,8 @@ The `verify` skill SHALL keep its general checking method in a plain-text refere
 - THEN the lesson is offered as a change to `METHODS.md`
 - AND it is not kept only in the report of the run that found it
 
-### Requirement: Positive control for claims about everything
-If a claim is about everything (it says "only" or "never" or "all" or "nothing" or means the same), then the `verify` skill SHALL first show that the same search it will rely on finds a known instance of what it is looking for.
-**Status**: decided · **Source**: V10; maintainer, 2026-11-30 (S2a round 2, via PM): item 17
+### Requirement: Positive control for exhaustive claims
+If a claim is exhaustive (it says "only" or "never" or "all" or "nothing" or means the same), then the `verify` skill SHALL first show that the same search it will rely on finds a known instance of what it is looking for.
 
 #### Scenario: Control passes
 - GIVEN the claim "only `UserRepo.save` writes the `users` table"
@@ -245,14 +256,13 @@ If a claim is about everything (it says "only" or "never" or "all" or "nothing" 
 - THEN the positive control does not count as passed
 - AND the claim has no "verified" level
 
-#### Scenario: Implicit claim about everything
+#### Scenario: Implicit exhaustive claim
 - GIVEN the claim "the config is read in one place"
 - WHEN `verify` splits and checks it
-- THEN it is treated as a claim about everything and gets a positive control, even though it contains none of the keywords
+- THEN it is treated as an exhaustive claim and gets a positive control, even though it contains none of the keywords
 
-### Requirement: Two independent methods for claims about everything
-If a claim is about everything, then the `verify` skill SHALL check it with at least two methods that are independent as defined in `METHODS.md` before giving it any "verified" level.
-**Status**: decided · **Source**: V10; maintainer, 2026-11-30 (S2a round 2, via PM): item 18
+### Requirement: Two independent methods for exhaustive claims
+If a claim is exhaustive, then the `verify` skill SHALL check it with at least two methods that are independent as defined in `METHODS.md` before giving it any "verified" level.
 
 #### Scenario: Only one method is available
 - GIVEN the claim "only `UserRepo.save` writes the `users` table"
@@ -273,13 +283,12 @@ If a claim is about everything, then the `verify` skill SHALL check it with at l
 - THEN the claim is "refuted", citing `Migration42`
 
 #### Scenario: The report names its methods
-- GIVEN `verify` checked a claim about everything with a text search and a type-aware references search
+- GIVEN `verify` checked an exhaustive claim with a text search and a type-aware references search
 - WHEN it reports
 - THEN the report names both methods
 
 ### Requirement: Scope is part of the result
-When `verify` reports on a claim about everything, the `verify` skill SHALL state the scope that was searched as part of the result.
-**Status**: decided · **Source**: V10; maintainer, 2026-11-30 (S2a round 2, via PM): item 19
+When `verify` reports on an exhaustive claim, the `verify` skill SHALL state the scope that was searched as part of the result.
 
 #### Scenario: Scope names what was excluded
 - GIVEN `verify` searched tracked files under `src/` at commit `abc1234`
@@ -288,9 +297,8 @@ When `verify` reports on a claim about everything, the `verify` skill SHALL stat
 - THEN the result names `src/`, tracked files and `abc1234` as the scope
 - AND it names vendored code and string-built queries as not covered
 
-### Requirement: Claims about everything are at most verified within scope
-The `verify` skill SHALL give a claim about everything at most the level "verified within scope X".
-**Status**: decided · **Source**: V10; maintainer, 2026-11-30 (S2a round 2, via PM): item 20
+### Requirement: Exhaustive claims are at most verified within scope
+The `verify` skill SHALL give an exhaustive claim at most the level "verified within scope X".
 
 #### Scenario: Everything passed
 - GIVEN the positive control passed and two independent methods found no other writer within `src/`
@@ -300,7 +308,6 @@ The `verify` skill SHALL give a claim about everything at most the level "verifi
 
 ### Requirement: Unknown is the default
 The `verify` skill SHALL report a claim as "unknown" until a check establishes another level for it.
-**Status**: decided · **Source**: V13; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 21
 
 #### Scenario: Plausible but unchecked
 - GIVEN the claim "the service uses Postgres"
@@ -311,7 +318,6 @@ The `verify` skill SHALL report a claim as "unknown" until a check establishes a
 
 ### Requirement: Every inference is labeled
 When `verify` reports a claim as inferred, the `verify` skill SHALL name what it was inferred from.
-**Status**: decided · **Source**: V13, V3; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 22
 
 #### Scenario: Inference without a source
 - GIVEN the checker believes "`cache.ts` is unused" but cannot point to what it based that on
@@ -321,7 +327,6 @@ When `verify` reports a claim as inferred, the `verify` skill SHALL name what it
 
 ### Requirement: A check that can't run is never replaced by a weaker one
 If a check cannot run, then the `verify` skill SHALL report the claim as "not checked: <reason>" instead of substituting a weaker check.
-**Status**: decided · **Source**: V13, V3; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 23
 
 #### Scenario: Tests need Docker
 - GIVEN the claim "the integration tests pass"
@@ -340,7 +345,6 @@ If a check cannot run, then the `verify` skill SHALL report the claim as "not ch
 
 ### Requirement: Partial work is stated as partial
 When `verify` completes only part of a check, the `verify` skill SHALL report the result as partial and name what was not covered.
-**Status**: decided · **Source**: V13; level from maintainer, 2026-11-30 (S2a round 1): A2; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 24
 
 #### Scenario: Searched three of five packages
 - GIVEN the claim "no package imports `lodash`"
@@ -351,7 +355,6 @@ When `verify` completes only part of a check, the `verify` skill SHALL report th
 
 ### Requirement: Report order
 The `verify` skill SHALL list claims in its report in this order of level: refuted, unknown, not checked, can't be checked here, stated, inferred, verified.
-**Status**: decided · **Source**: V13; maintainer, 2026-11-30 (S2a round 1): A4
 
 #### Scenario: Not-checked claims come before inferred ones
 - GIVEN a report with one "verified (ran it)", one "inferred (from the README)", one "not checked: Docker is not available" and one "refuted" claim
@@ -365,7 +368,6 @@ The `verify` skill SHALL list claims in its report in this order of level: refut
 
 ### Requirement: An all-unknown report is a valid report
 When no claim could be established, the `verify` skill SHALL deliver the report with every claim marked "unknown" or "not checked: <reason>", as a successful result.
-**Status**: decided · **Source**: V13, P1; confirmed by maintainer, 2026-11-30 (S2a round 2, via PM): item 25
 
 #### Scenario: Nothing can be checked offline
 - GIVEN four claims that all need network access

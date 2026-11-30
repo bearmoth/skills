@@ -1,7 +1,7 @@
 # S1: Requirements skill
 
 A reusable skill (R9, proposed name `requirements`, R12) that writes and checks
-requirements in the format chosen in [ADR-0001](../adr/0001-wrap-openspec-format.md):
+requirements in the format chosen in [ADR-0002](../adr/0002-ears-requirements-with-lint.md):
 an EARS sentence plus OpenSpec-style scenarios, a status on every requirement,
 and a deterministic lint.
 
@@ -11,7 +11,7 @@ real test.
 
 ## Inputs
 
-- ADR-0001, and decision log R1–R13, P1–P5.
+- ADRs 0001 and 0002, and decision log R1–R13, P1–P5.
 - An example of the combined format: the "positive control for exhaustive
   claims" example. Four requirements, one per behavior, each with a scenario.
   One scenario states the wrong outcome explicitly ("AND not 'verified: no
@@ -54,7 +54,7 @@ maintainer approval rounds · **Starts:** now · **Blocks:** S1b
    in its source code (public repo `Fission-AI/OpenSpec`). Record the commit you
    read.
 3. **Autonomous.** Start a fresh reviewer agent. Give it only the spec file,
-   ADR-0001 and the decision log, never your own reasoning. Ask it to flag:
+   ADRs 0001 and 0002 and the decision log, never your own reasoning. Ask it to flag:
    requirements that don't follow the rules; requirements that are really
    design decisions; scenarios that only restate their requirement; missing
    failure cases.

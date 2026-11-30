@@ -237,7 +237,7 @@ The maintainer's concern behind it: reading a test's assertion, as v1 requires, 
 
 It relates to the open scenario rule against vacuous passes in ADR-0002.
 
-Moved to `skills/claim-check/README.md`.
+The note for the usage docs (a "verified (ran it)" that rests on a test is only as strong as that test) moved to `skills/claim-check/README.md`.
 
 ### Draft text (draft, never approved)
 

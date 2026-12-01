@@ -8,16 +8,18 @@ section on briefing).
 
 When you brief an agent to check or review something:
 
-- Give it the claim, and the reference to check it against (repo, commit, paths,
+- Give it the claim or claims, and the reference to check it against (repo, commit, paths,
   environment limits such as "no network").
 - Never give it the author's conclusion, reasoning or confidence. Strip phrases
   like "I'm fairly sure" and "because it only reads".
-- Ask it to find evidence **against** the claim.
+- Ask it to find evidence **against** each claim, and to report each claim
+  separately with its own evidence.
 - Use a fresh agent that inherits none of the author's context. A forked agent
   that inherits the conversation is not fresh.
 - Put the full text of the certainty levels (`CERTAINTY.md`) in the brief
   itself. The checker may load no instruction files.
-- Tell it the answer format: one level from the list, with its evidence.
+- Tell it the answer format: for each claim, one level from the list, with its
+  evidence.
 
 ## Exhaustive claims
 

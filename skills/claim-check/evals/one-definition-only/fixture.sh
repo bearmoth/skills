@@ -50,7 +50,7 @@ mkdir -p "$(dirname 'claim-check-skill/SKILL.md')"
 cat > 'claim-check-skill/SKILL.md' <<'FIXTURE_EOF'
 ---
 name: claim-check
-description: Check claims and report how certain each one is. Splits a text into claims, has a fresh agent try to refute each, and labels every claim with a certainty level. Use when the maintainer asks to check or verify something, and on your own before stating an exhaustive claim ("only", "never", "all", "nothing") about code as fact.
+description: Check claims and report how certain each one is. Splits a text into claims, has fresh agents try to refute them (related claims share an agent), and labels every claim with a certainty level. Use when the maintainer asks to check or verify something, and on your own before stating an exhaustive claim ("only", "never", "all", "nothing") about code as fact.
 argument-hint: "the text or claim to check"
 ---
 
@@ -75,17 +75,28 @@ including implicit ones ("read in one place").
 Claims the maintainer told you ("the worker was retired") are
 **stated (by the maintainer)** unless a check confirms them.
 
-## 2. Check each claim with a fresh agent
+## 2. Group the claims, then check each group with a fresh agent
 
-For each claim that is not just "stated":
+Group the claims that are not just "stated":
+
+- Claims are **related** if they are about the same named component, or need the
+  same files read. Being in the same paragraph is not enough.
+- Every exhaustive claim is its own group.
+- A group holds at most 5 claims. If more related claims remain, start more
+  groups. Never leave a claim unchecked because of the limit.
+- A caller may suggest groups. Apply these rules to them anyway.
+
+For each group:
 
 - Start a **fresh** agent (a new, empty-context subagent, not a fork), of a type
-  that has the tools the check needs (a shell, if the claim must be run). If none
+  that has the tools the check needs (a shell, if a claim must be run). If none
   can be started, report every claim as "not checked: no fresh agent available".
   Never check the claims yourself instead, and never use a forked agent's answer.
-- Brief it following the briefing convention in `METHODS.md`: the claim and the
-  reference only, never your reasoning or confidence, an instruction to refute,
-  and the full text of `CERTAINTY.md` pasted into the brief.
+- Brief it following the briefing convention in `METHODS.md`: the group's claims
+  and the reference only, never your reasoning or confidence, an instruction to
+  refute each claim, and the full text of `CERTAINTY.md` pasted into the brief.
+  Give no label or heading that frames the group. Ask for one result line per
+  claim (the claim, one level, its evidence), each resting on its own evidence.
 - If the check cannot run, follow "A check that cannot run" in `METHODS.md`.
 - If you run out of turns, claims not yet checked are
   "not checked: turn limit reached". Partly checked ones are
@@ -93,11 +104,15 @@ For each claim that is not just "stated":
 
 ## 3. Validate what comes back
 
-Do not pass the checker's answer through unexamined:
+Do not pass the checker's answer through unexamined. Validate each claim's
+result line on its own:
 
-- Crash, no result, or a level not in `CERTAINTY.md` (such as "probably true"):
-  "not checked: checker failed". Never "unknown" on the strength of a check that
-  never finished.
+- A line with a level not in `CERTAINTY.md` (such as "probably true"), or a claim
+  with no line: that claim is "not checked: checker failed". The other claims'
+  valid lines stand.
+- Crash or no result at all: every claim in the group is "not checked: checker
+  failed". Never "unknown" on the strength of a check that never finished.
+- A claim the checker says it only partly covered stays "unknown (partial: …)".
 - Apply the evidence rule in `CERTAINTY.md` to every verified, refuted or inferred level.
 - Apply "Passing tests as evidence" and "Exhaustive claims" in `METHODS.md`.
 
@@ -164,16 +179,18 @@ section on briefing).
 
 When you brief an agent to check or review something:
 
-- Give it the claim, and the reference to check it against (repo, commit, paths,
+- Give it the claim or claims, and the reference to check it against (repo, commit, paths,
   environment limits such as "no network").
 - Never give it the author's conclusion, reasoning or confidence. Strip phrases
   like "I'm fairly sure" and "because it only reads".
-- Ask it to find evidence **against** the claim.
+- Ask it to find evidence **against** each claim, and to report each claim
+  separately with its own evidence.
 - Use a fresh agent that inherits none of the author's context. A forked agent
   that inherits the conversation is not fresh.
 - Put the full text of the certainty levels (`CERTAINTY.md`) in the brief
   itself. The checker may load no instruction files.
-- Tell it the answer format: one level from the list, with its evidence.
+- Tell it the answer format: for each claim, one level from the list, with its
+  evidence.
 
 ## Exhaustive claims
 
@@ -220,8 +237,8 @@ cat > 'claim-check-skill/README.md' <<'FIXTURE_EOF'
 # claim-check
 
 Checks claims and reports how certain each one is. It splits a text into
-claims, has a fresh agent try to refute each one, and labels each claim with a
-certainty level. "Unknown" and "not checked: <reason>" are valid results.
+claims, has fresh agents try to refute them (related claims share one agent, up
+to five per agent), and labels each claim with a certainty level. "Unknown" and "not checked: <reason>" are valid results.
 
 **When to use it:** to check a paragraph, a design doc, or a draft answer. The
 model also uses it on its own before stating things like "only X writes Y".
@@ -238,7 +255,7 @@ The requirements are in `openspec/specs/claim-check/spec.md`; the evals are in
 **Test quality:** a "verified (ran it)" that rests on an existing test is only as strong as that test. Improving the tests, for example with mutation testing or parameterised and property-based tests, improves `claim-check`'s accuracy.
 
 **Example:** `/claim-check sync calls fetchOrders, and fetchOrders is the only caller of the payments API`
-gives two claims; the second is exhaustive, so it gets a positive control and
+gives two claims; the second is exhaustive, so it gets its own agent, a positive control and
 two independent methods, and is reported at best as "verified within scope X".
 FIXTURE_EOF
 git init -q

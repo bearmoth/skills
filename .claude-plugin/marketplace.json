@@ -26,7 +26,7 @@
       "source": "./",
       "strict": false,
       "skills": ["./skills/claim-check"],
-      "description": "Check claims and report how certain each one is. A fresh agent tries to refute each claim; every claim gets a certainty level, and 'unknown' and 'not checked' are valid results.",
+      "description": "Check claims and report how certain each one is. Fresh agents try to refute the claims, related claims sharing one agent; every claim gets a certainty level, and 'unknown' and 'not checked' are valid results.",
       "version": "0.1.0",
       "author": {
         "name": "Phil Davies",

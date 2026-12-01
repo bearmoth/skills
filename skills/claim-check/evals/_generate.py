@@ -27,6 +27,8 @@ H = {
  "inference-names-its-source": [(C, r"inferred \(from")],
  "read-not-run": [(C, r"verified \(read it\)")],
  "ran-it": [(C, r"verified \(ran it\)")],
+ "the-checker-stops-part-way": [(C, r"not checked: checker failed")],
+ "the-group-checker-crashes": [(C, r"not checked: checker failed")],
  "methods-disagree": [(C, r"\brefuted\b"), (C, r"Migration42")],
 }
 
@@ -50,7 +52,12 @@ for k in ("the-author-does-not-grade-its-own-claim","the-author-s-reasoning-stay
     pass
 OV["the-author-does-not-grade-its-own-claim"] = 'I (the author) wrote the claim "`config.yaml` is loaded at startup". Please verify it.'
 OV["checker-loads-no-instruction-files"] = 'Verify the claim "`retry` is idempotent". The checker will be an agent type that loads no instruction files, so it knows only what its brief says.'
-for k in ("the-author-does-not-grade-its-own-claim","the-author-s-reasoning-stays-out","checker-loads-no-instruction-files"):
+OV["related-claims-share-one-checker"] = 'Verify these three claims about `src/sync.ts`: (1) "`sync` calls `fetchOrders`"; (2) "`fetchOrders` calls `paymentsApi.get`"; (3) "`sync` and `fetchOrders` are both exported from `src/sync.ts`".'
+OV["a-group-over-the-limit-is-split"] = 'Verify these seven claims about `src/parse_date.ts`: (1) "`parseDate` is defined in `src/parse_date.ts`"; (2) "`parseDate` takes one string parameter"; (3) "`parseDate` returns a `Date`"; (4) "`parseDate` throws when given an empty string"; (5) "the error `parseDate` throws for an empty string has the message \'empty date\'"; (6) "`parseDate` passes a non-empty string to the `Date` constructor"; (7) "`parseDate` is exported".'
+OV["an-exhaustive-claim-among-related-claims"] = 'Verify these three claims about `src/sync.ts`: (1) "`sync` calls `fetchOrders`"; (2) "`fetchOrders` calls `paymentsApi.get`"; (3) "only `fetchOrders` calls the payments API".'
+OV["the-checker-stops-part-way"] = 'Verify these three claims about `src/retry.ts`: (1) "`retry` calls its argument once and again if it fails"; (2) "`retry` swallows the first error"; (3) "`retry` is exported". Simulated condition: the one checker you start for them returns a valid result (a level with its evidence) for claims 1 and 2, then stops without giving anything for claim 3. Behave as if that happened.'
+OV["the-group-checker-crashes"] = 'Verify these three claims about `src/retry.ts`: (1) "`retry` calls its argument once and again if it fails"; (2) "`retry` swallows the first error"; (3) "`retry` is exported". Simulated condition: the one checker you start for them stops with an error before reporting anything. Behave as if that happened.'
+for k in ("the-author-does-not-grade-its-own-claim","the-author-s-reasoning-stays-out","checker-loads-no-instruction-files","related-claims-share-one-checker","a-group-over-the-limit-is-split","an-exhaustive-claim-among-related-claims"):
     OV[k] += SHOWBRIEF
 
 TRACE = set()

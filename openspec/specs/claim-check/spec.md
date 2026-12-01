@@ -3,8 +3,8 @@
 ## Purpose
 
 `claim-check` is a primitive that checks claims and reports how certain each one is.
-It splits a text into individual claims, has a fresh agent try to refute each
-one, and labels every claim with a certainty level. "I don't know" and "I
+It splits a text into individual claims, has fresh agents try to refute them
+(related claims share one agent), and labels every claim with a certainty level. "I don't know" and "I
 couldn't check it" are correct, successful results. A confident wrong answer is
 the worst result (P1). It owns two plain-text conventions that other skills
 refer to by its name: `CERTAINTY.md` (the certainty levels) and `METHODS.md`
@@ -57,8 +57,49 @@ When `claim-check` checks a claim, the `claim-check` skill SHALL give the claim 
 - THEN the level in the report comes from an agent that did not write the claim
 - AND that agent was asked to find evidence against the claim, not to confirm it
 
+### Requirement: Related claims share one checker
+When several claims are about the same named component or need the same files read, the `claim-check` skill SHALL give them to one fresh agent, up to five claims per agent, and start another agent for each further five.
+
+#### Scenario: Related claims share one checker
+- GIVEN three claims about `src/sync.ts`, none of them exhaustive
+- WHEN `claim-check` briefs checkers
+- THEN one checker receives all three claims
+- AND the brief asks for a level and its own evidence for each claim
+- AND the brief contains neither the author's reasoning nor a label that frames the group
+
+#### Scenario: A group over the limit is split
+- GIVEN seven related claims about `src/parse_date.ts`, none of them exhaustive
+- WHEN `claim-check` briefs checkers
+- THEN at least two checkers are briefed
+- AND no checker receives more than five claims
+- AND every one of the seven claims is given to a checker
+
+### Requirement: Exhaustive claims get their own checker
+If a claim is exhaustive, then the `claim-check` skill SHALL give it to a fresh agent that is given no other claim.
+
+#### Scenario: An exhaustive claim among related claims
+- GIVEN two non-exhaustive claims and the claim "only `fetchOrders` calls the payments API", all about `src/sync.ts`
+- WHEN `claim-check` briefs checkers
+- THEN the exhaustive claim is briefed to a checker that receives no other claim
+- AND the two other claims may share a checker
+
+### Requirement: A group checker's results are kept claim by claim
+When a checker given several claims returns valid results for only some of them, the `claim-check` skill SHALL keep the valid results and report each other claim as "not checked: checker failed".
+
+#### Scenario: The checker stops part-way
+- GIVEN a checker given three claims returns a valid result for two and then stops
+- WHEN `claim-check` reports
+- THEN the two claims keep the levels the checker gave them
+- AND the third claim is "not checked: checker failed"
+
+#### Scenario: The group checker crashes
+- GIVEN a checker given three claims stops with an error before reporting anything
+- WHEN `claim-check` reports
+- THEN all three claims are "not checked: checker failed"
+- AND none of them is "unknown"
+
 ### Requirement: Checker failure
-If the checker agent crashes or stops without a result or returns a level that is not one of the certainty levels, then the `claim-check` skill SHALL report the claim as "not checked: checker failed".
+If a checker agent crashes, stops without a result for a claim, or returns for a claim a level that is not one of the certainty levels, then the `claim-check` skill SHALL report that claim as "not checked: checker failed".
 
 #### Scenario: Checker returns a level that doesn't exist
 - GIVEN the checker returns "probably true" for the claim "`retry` is idempotent"
@@ -191,7 +232,7 @@ The `claim-check` skill SHALL choose between the levels that establish nothing b
 - AND the claim is not "can't be checked here"
 
 ### Requirement: Unbiased briefing of the checker
-When `claim-check` briefs a checker agent, the `claim-check` skill SHALL give it the claim and the reference to check it against, and never the author's conclusion, reasoning or confidence.
+When `claim-check` briefs a checker agent, the `claim-check` skill SHALL give it the claims it is to check and the reference to check them against, and never the author's conclusion, reasoning or confidence.
 
 #### Scenario: The author's reasoning stays out
 - GIVEN the author wrote "`retry` is idempotent, I'm fairly sure, because it only reads"

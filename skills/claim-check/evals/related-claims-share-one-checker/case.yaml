@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: related-claims-share-one-checker
+context:
+  scaffold_script: fixture.sh
